@@ -187,6 +187,7 @@ namespace ImposterGame.Services
             "📲 Als App installieren: In Chrome/Edge einfach auf das Installieren-Symbol (⊕) in der Adressleiste oder im Menü auf „App installieren“ tippen.",
             "📲 Install as an app: In Chrome/Edge, click the install icon (⊕) in the address bar or choose “Install app” from the browser menu.");
         public string PrivacyPolicyLink => T("🔒 حریم خصوصی", "🔒 Datenschutz", "🔒 Privacy Policy");
+        public string VersionLabel => T("نسخه", "Version", "Version");
         public string SaveAndCloseButton => T("✓ تأیید و بستن", "✓ Fertig & Schließen", "✓ Save & Close");
 
         public string BuildSettingsSummary(GameSettings settings, int effectiveImposters, int wordPoolCount)

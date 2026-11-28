@@ -140,7 +140,15 @@ Home ("/")
 
 ---
 
-## 6. Build, Test & Deploy Commands
+## 6. Automatic Versioning (`X.Y.Z`)
+
+- Configured in `GameHub/GameHub.csproj` via `<VersionPrefix>1.0</VersionPrefix>` + `<BuildNumber>` (defaults to `0` locally → `v1.0.0`).
+- In `.github/workflows/gh-pages.yml`, `-p:BuildNumber=${{ github.run_number }}` automatically increments the patch version on every CI/CD run (`v1.0.1`, `v1.0.2`, …).
+- Read at runtime via `GameService.AppVersion` (`AssemblyInformationalVersionAttribute`) and displayed at the bottom of `GameSettingsDialog.razor`.
+
+---
+
+## 7. Build, Test & Deploy Commands
 
 ```powershell
 # Restore & build (Release)

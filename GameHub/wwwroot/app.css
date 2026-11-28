@@ -1223,6 +1223,27 @@ html[data-theme="dark"] .difficulty-btn.medium.active {
     margin: 2px 0;
 }
 
+.settings-version-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-top: 2px;
+}
+
+.version-code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-warm);
+    border: 1px solid var(--border-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
 .stepper-row {
     display: flex;
     align-items: center;
