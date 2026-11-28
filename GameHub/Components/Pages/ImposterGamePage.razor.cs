@@ -272,7 +272,7 @@ namespace ImposterGame.Pages
             isHoldingCard = false;
             _isTransitioningToTimer = true;
             await AudioHaptic.PlayClickAsync(Settings.SoundEnabled);
-            NavigationManager.NavigateTo($"/timer?playerCount={players.Count}");
+            NavigationManager.NavigateTo($"timer?playerCount={players.Count}");
         }
 
         public void HandleAvatarSelected(string avatar)

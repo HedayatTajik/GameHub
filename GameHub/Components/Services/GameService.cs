@@ -1,11 +1,27 @@
 using ImposterGame.Models;
 using Microsoft.JSInterop;
+using System.Reflection;
 using System.Text.Json;
 
 namespace ImposterGame.Services
 {
     public class GameService
     {
+        public static string AppVersion { get; } = ResolveAppVersion();
+
+        private static string ResolveAppVersion()
+        {
+            var assembly = typeof(GameService).Assembly;
+            var info = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (!string.IsNullOrWhiteSpace(info))
+            {
+                return info.Split('+')[0];
+            }
+
+            var v = assembly.GetName().Version;
+            return v is not null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "1.0.0";
+        }
+
         public const int MinPlayers = 3;
         public const int MinPlayersForTwoImposters = 5;
         public const int MinRoundMinutes = 1;
@@ -15,7 +31,7 @@ namespace ImposterGame.Services
         public static string GetAvatarUri(int index)
         {
             var normalized = ((Math.Max(1, index) - 1) % AvatarCount) + 1;
-            return $"/Icons/avatar_{normalized}.svg";
+            return $"Icons/avatar_{normalized}.svg";
         }
 
         private static bool IsValidAvatarUri(string? uri)

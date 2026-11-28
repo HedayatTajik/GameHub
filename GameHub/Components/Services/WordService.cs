@@ -8,20 +8,14 @@ namespace ImposterGame.Services
     {
         private static readonly ConcurrentDictionary<string, IReadOnlyList<WordCategory>> CachedByLanguage = new(StringComparer.OrdinalIgnoreCase);
 
-        private readonly IWebHostEnvironment _environment;
         private readonly Queue<WordEntry> _remainingWords = new();
         private string _activeSelectionKey = string.Empty;
         private string? _lastWord;
 
-        public WordService(IWebHostEnvironment environment)
-        {
-            _environment = environment;
-        }
-
         public IReadOnlyList<WordCategory> GetCategories(string? language = "fa")
         {
             var lang = LocalizationService.NormalizeLanguage(language);
-            return CachedByLanguage.GetOrAdd(lang, l => LoadCategories(_environment, l));
+            return CachedByLanguage.GetOrAdd(lang, LoadCategories);
         }
 
         public int GetTotalWordCount(string? language = "fa") =>
@@ -137,7 +131,7 @@ namespace ImposterGame.Services
             return $"{language}:{(int)difficulty}:{categoryPart}";
         }
 
-        private static IReadOnlyList<WordCategory> LoadCategories(IWebHostEnvironment environment, string language)
+        private static IReadOnlyList<WordCategory> LoadCategories(string language)
         {
             var fileName = language switch
             {
@@ -146,33 +140,33 @@ namespace ImposterGame.Services
                 _ => "words.json"
             };
 
-            var candidates = new[]
+            try
             {
-                Path.Combine(environment.ContentRootPath, "Data", fileName),
-                Path.Combine(AppContext.BaseDirectory, "Data", fileName)
-            };
+                var assembly = typeof(WordService).Assembly;
+                var resourceName = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith($".Data.{fileName}", StringComparison.OrdinalIgnoreCase));
 
-            var filePath = candidates.FirstOrDefault(File.Exists);
-            if (filePath is not null)
-            {
-                try
+                if (resourceName is not null)
                 {
-                    var json = File.ReadAllText(filePath);
-                    var categories = JsonSerializer.Deserialize<List<WordCategory>>(
-                        json,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-                    if (categories is { Count: > 0 })
+                    using var stream = assembly.GetManifestResourceStream(resourceName);
+                    if (stream is not null)
                     {
-                        return categories
-                            .Where(c => !string.IsNullOrWhiteSpace(c.Id) && c.TotalCount > 0)
-                            .ToList();
+                        var categories = JsonSerializer.Deserialize<List<WordCategory>>(
+                            stream,
+                            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                        if (categories is { Count: > 0 })
+                        {
+                            return categories
+                                .Where(c => !string.IsNullOrWhiteSpace(c.Id) && c.TotalCount > 0)
+                                .ToList();
+                        }
                     }
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error loading {fileName}: {ex.Message}");
-                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading embedded {fileName}: {ex.Message}");
             }
 
             return CreateFallbackCategories(language);
