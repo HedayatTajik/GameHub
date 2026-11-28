@@ -144,7 +144,7 @@ namespace ImposterGame.Pages
         protected void OpenPrivacyPage()
         {
             DialogService.Close(false);
-            NavigationManager.NavigateTo("/privacy");
+            NavigationManager.NavigateTo("privacy");
         }
 
         protected void CloseDialog()

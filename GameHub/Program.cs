@@ -1,78 +1,18 @@
 using GameHub.Components;
 using ImposterGame.Services;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Radzen;
 
-namespace GameHub
-{
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.RootComponents.Add<Routes>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
-            builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents();
-            builder.Services.AddRadzenComponents();
-            builder.Services.AddScoped<LocalizationService>();
-            builder.Services.AddScoped<AudioHapticService>();
-            builder.Services.AddScoped<WordService>();
-            builder.Services.AddScoped<GameService>();
-            var app = builder.Build();
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+builder.Services.AddRadzenComponents();
+builder.Services.AddScoped<LocalizationService>();
+builder.Services.AddScoped<AudioHapticService>();
+builder.Services.AddScoped<WordService>();
+builder.Services.AddScoped<GameService>();
 
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Error");
-                app.UseHsts();
-            }
-
-            app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.UseHttpsRedirection();
-
-            app.UseAntiforgery();
-
-            // Serve Android Digital Asset Links for TWA (supports Azure App Settings override or wwwroot file)
-            app.MapGet("/.well-known/assetlinks.json", (IConfiguration config, IWebHostEnvironment env) =>
-            {
-                var packageName = config["PWA:PackageName"];
-                var fingerprintsRaw = config["PWA:Sha256Fingerprints"];
-
-                if (!string.IsNullOrWhiteSpace(packageName) && !string.IsNullOrWhiteSpace(fingerprintsRaw))
-                {
-                    var fingerprints = fingerprintsRaw
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-                    var payload = new[]
-                    {
-                        new
-                        {
-                            relation = new[] { "delegate_permission/common.handle_all_urls" },
-                            target = new
-                            {
-                                @namespace = "android_app",
-                                package_name = packageName,
-                                sha256_cert_fingerprints = fingerprints
-                            }
-                        }
-                    };
-
-                    return Results.Json(payload);
-                }
-
-                var filePath = Path.Combine(env.WebRootPath, ".well-known", "assetlinks.json");
-                if (File.Exists(filePath))
-                {
-                    return Results.File(filePath, "application/json");
-                }
-
-                return Results.NotFound();
-            });
-
-            app.MapStaticAssets();
-            app.MapRazorComponents<App>()
-                .AddInteractiveServerRenderMode();
-
-            app.Run();
-        }
-    }
-}
+await builder.Build().RunAsync();

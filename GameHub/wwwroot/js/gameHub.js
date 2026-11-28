@@ -83,10 +83,10 @@
         notifySubscribers();
     });
 
-    // Register lightweight PWA Service Worker reliably
+    // Register lightweight PWA Service Worker relative to <base href>
     function registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
+            navigator.serviceWorker.register('service-worker.js').catch(() => {});
         }
     }
 

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بازی شیاد" />
+    <title>بازی شیاد – GameHub</title>
+    <base href="/" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="Icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="Icons/pwa-192.png" />
+
+    <!-- Anti-FOUC: apply saved theme & language before first paint -->
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('ImposterGameSettings');
+                if (raw) {
+                    var s = JSON.parse(raw);
+                    var dark = !!s.DarkMode;
+                    var lang = (s.Language || 'fa').toLowerCase();
+                    if (lang !== 'de' && lang !== 'en') lang = 'fa';
+                    var dir = lang === 'fa' ? 'rtl' : 'ltr';
+                    var root = document.documentElement;
+                    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+                    root.setAttribute('lang', lang);
+                    root.setAttribute('dir', dir);
+                    var meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) meta.setAttribute('content', dark ? '#13111C' : '#FAF7F2');
+                }
+            } catch (e) { }
+
+            // Restore clean URL after GitHub Pages 404.html SPA redirect
+            (function (l) {
+                if (l.search[1] === '/') {
+                    var decoded = l.search.slice(1).split('&').map(function (s) {
+                        return s.replace(/~and~/g, '&');
+                    }).join('?');
+                    window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+                }
+            }(window.location));
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="GameHub.styles.css" />
+</head>
+
+<body>
+    <div id="app">
+        <div class="wasm-loader">
+            <div class="wasm-loader-badge">🎭</div>
+            <div class="wasm-loader-title">GameHub</div>
+            <div class="wasm-loader-bar"><div class="wasm-loader-fill"></div></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <script src="js/gameHub.js"></script>
+    <script src="_content/Radzen.Blazor/Radzen.Blazor.js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+
+</html>

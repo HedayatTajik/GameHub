@@ -15,7 +15,7 @@ namespace ImposterGame.Services
         public static string GetAvatarUri(int index)
         {
             var normalized = ((Math.Max(1, index) - 1) % AvatarCount) + 1;
-            return $"/Icons/avatar_{normalized}.svg";
+            return $"Icons/avatar_{normalized}.svg";
         }
 
         private static bool IsValidAvatarUri(string? uri)

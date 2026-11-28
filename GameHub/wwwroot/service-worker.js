@@ -1,21 +1,27 @@
-const CACHE_NAME = 'gamehub-pwa-v4';
-const OFFLINE_URL = '/offline.html';
-const PRECACHE_ASSETS = [
-    OFFLINE_URL,
-    '/manifest.webmanifest',
-    '/Icons/pwa-192.png',
-    '/Icons/pwa-512.png',
-    '/Icons/pwa-maskable-192.png',
-    '/Icons/pwa-maskable-512.png',
-    '/Icons/pwa-icon.svg',
-    '/Icons/mask.png',
-    '/js/gameHub.js'
+const CACHE_NAME = 'gamehub-wasm-v5';
+const RELATIVE_ASSETS = [
+    './',
+    'index.html',
+    'offline.html',
+    'manifest.webmanifest',
+    'app.css',
+    'js/gameHub.js',
+    'Icons/pwa-192.png',
+    'Icons/pwa-512.png',
+    'Icons/pwa-maskable-192.png',
+    'Icons/pwa-maskable-512.png',
+    'Icons/pwa-icon.svg',
+    'Icons/mask.png'
 ];
+
+function scopedUrl(relativePath) {
+    return new URL(relativePath, self.registration.scope).href;
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(PRECACHE_ASSETS))
+            .then((cache) => cache.addAll(RELATIVE_ASSETS.map(scopedUrl)))
             .catch(() => {})
     );
     self.skipWaiting();
@@ -35,42 +41,35 @@ self.addEventListener('fetch', (event) => {
     if (req.method !== 'GET') return;
 
     const url = new URL(req.url);
-    // Never intercept Blazor SignalR, framework, or cross-origin requests
-    if (url.origin !== self.location.origin ||
-        url.pathname.startsWith('/_blazor') ||
-        url.pathname.startsWith('/_framework') ||
-        url.pathname.startsWith('/_content')) {
+    if (url.origin !== self.location.origin) {
         return;
     }
 
-    // Navigation requests: network-first with friendly offline.html fallback
+    // Navigation requests: network-first, fallback to cached index.html or offline.html
     if (req.mode === 'navigate') {
         event.respondWith(
             fetch(req).catch(async () => {
                 const cache = await caches.open(CACHE_NAME);
-                const offlinePage = await cache.match(OFFLINE_URL);
-                return offlinePage || new Response('Offline', { status: 503, statusText: 'Offline' });
+                return (await cache.match(scopedUrl('index.html'))) ||
+                       (await cache.match(scopedUrl('offline.html'))) ||
+                       new Response('Offline', { status: 503, statusText: 'Offline' });
             })
         );
         return;
     }
 
-    // Static assets (Icons, JS, manifest): stale-while-revalidate
-    if (url.pathname.startsWith('/Icons/') ||
-        url.pathname.startsWith('/js/') ||
-        url.pathname === '/manifest.webmanifest') {
-        event.respondWith(
-            caches.open(CACHE_NAME).then(async (cache) => {
-                const cached = await cache.match(req);
-                const networkPromise = fetch(req).then((resp) => {
-                    if (resp && resp.ok) {
-                        cache.put(req, resp.clone()).catch(() => {});
-                    }
-                    return resp;
-                }).catch(() => null);
+    // Cache same-origin static assets (Icons, JS, CSS, _framework, _content) with stale-while-revalidate
+    event.respondWith(
+        caches.open(CACHE_NAME).then(async (cache) => {
+            const cached = await cache.match(req);
+            const networkPromise = fetch(req).then((resp) => {
+                if (resp && resp.ok) {
+                    cache.put(req, resp.clone()).catch(() => {});
+                }
+                return resp;
+            }).catch(() => null);
 
-                return cached || (await networkPromise) || new Response('', { status: 504 });
-            })
-        );
-    }
+            return cached || (await networkPromise) || new Response('', { status: 504 });
+        })
+    );
 });

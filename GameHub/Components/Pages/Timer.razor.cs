@@ -91,7 +91,7 @@ namespace ImposterGame.Pages
 
             if (PlayerList.Count == 0)
             {
-                NavigationManager.NavigateTo("/impostergame");
+                NavigationManager.NavigateTo("impostergame");
                 return;
             }
 
@@ -239,7 +239,7 @@ namespace ImposterGame.Pages
             _timerCts?.Cancel();
             GameService.ResetRound();
             await AudioHaptic.PlayClickAsync(GameService.Settings.SoundEnabled);
-            NavigationManager.NavigateTo("/impostergame");
+            NavigationManager.NavigateTo("impostergame");
         }
 
         protected async Task HandleBeforeInternalNavigation(LocationChangingContext context)

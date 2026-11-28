@@ -42,12 +42,12 @@ namespace GameHub.Components.Pages
 
         private void GoToGame()
         {
-            Navigation.NavigateTo("/impostergame");
+            Navigation.NavigateTo("impostergame");
         }
 
         private void GoToAbout()
         {
-            Navigation.NavigateTo("/aboutgame");
+            Navigation.NavigateTo("aboutgame");
         }
 
         private async Task OpenSettings()
