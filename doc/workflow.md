@@ -47,7 +47,8 @@ GameHub/
     │       ├── Home.razor(.cs)                # Route "/" – hero landing screen & quick actions
     │       ├── ImposterGamePage.razor(.cs)    # Route "/impostergame" – lobby + Hold-to-Reveal card loop
     │       ├── SelectAvatar.razor(.cs)        # Responsive grid of 26 SVG avatars (marks selected & used)
-    │       ├── GameSettingsDialog.razor(.cs)  # Radzen modal dialog for all settings
+    │       ├── AppSettingsDialog.razor(.cs)   # General app settings dialog (language, dark mode, sound, PWA, privacy, version)
+    │       ├── GameSettingsDialog.razor(.cs)  # Imposter-specific game settings dialog (difficulty, categories, imposters, timer, hint)
     │       ├── Timer.razor(.cs)               # Route "/timer" – circular SVG countdown, pause, SFX/ticks, imposter reveal
     │       ├── AboutGame.razor                # Route "/aboutgame" – localized rules (FA/DE/EN)
     │       ├── Privacy.razor                  # Route "/privacy" – localized privacy policy (Play Store / TWA ready)
@@ -144,7 +145,7 @@ Home ("/")
 
 - Configured in `GameHub/GameHub.csproj` via `<VersionPrefix>1.0</VersionPrefix>` + `<BuildNumber>` (defaults to `0` locally → `v1.0.0`).
 - In `.github/workflows/gh-pages.yml`, `-p:BuildNumber=${{ github.run_number }}` automatically increments the patch version on every CI/CD run (`v1.0.1`, `v1.0.2`, …).
-- Read at runtime via `GameService.AppVersion` (`AssemblyInformationalVersionAttribute`) and displayed at the bottom of `GameSettingsDialog.razor`.
+- Read at runtime via `GameService.AppVersion` (`AssemblyInformationalVersionAttribute`) and displayed at the bottom of `AppSettingsDialog.razor`.
 
 ---
 

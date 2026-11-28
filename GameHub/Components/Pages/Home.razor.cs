@@ -52,9 +52,9 @@ namespace GameHub.Components.Pages
 
         private async Task OpenSettings()
         {
-            await DialogService.OpenAsync<GameSettingsDialog>(
-                L.NavSettingsTitle,
-                options: ImposterGame.Pages.GameSettingsDialog.CreateDialogOptions());
+            await DialogService.OpenAsync<AppSettingsDialog>(
+                L.AppSettingsTitle,
+                options: ImposterGame.Pages.AppSettingsDialog.CreateDialogOptions());
         }
 
         private async Task InstallApp()

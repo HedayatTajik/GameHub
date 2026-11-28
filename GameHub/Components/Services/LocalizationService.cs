@@ -32,7 +32,9 @@ namespace ImposterGame.Services
         public string NavGame => T("بازی شیاد", "Spielen", "Play");
         public string NavAbout => T("درباره بازی", "Regeln", "Rules");
         public string NavSettings => T("تنظیمات", "Einstellungen", "Settings");
-        public string NavSettingsTitle => T("⚙️ تنظیمات بازی", "⚙️ Spieleinstellungen", "⚙️ Game Settings");
+        public string AppSettingsTitle => T("⚙️ تنظیمات برنامه", "⚙️ App-Einstellungen", "⚙️ App Settings");
+        public string ImposterSettingsTitle => T("🎭 تنظیمات بازی شیاد", "🎭 Imposter-Einstellungen", "🎭 Imposter Settings");
+        public string NavSettingsTitle => AppSettingsTitle;
         public string NavMenuLabel => T("منو", "Menü", "Menu");
         public string ToggleDarkModeLabel => T("تغییر حالت شب و روز", "Hell-/Dunkelmodus wechseln", "Toggle dark mode");
 

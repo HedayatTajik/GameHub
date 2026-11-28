@@ -174,9 +174,9 @@
 
     private async Task OpenSettingsDialog()
     {
-        await DialogService.OpenAsync<GameHub.Components.Pages.GameSettingsDialog>(
-            L.NavSettingsTitle,
-            options: ImposterGame.Pages.GameSettingsDialog.CreateDialogOptions());
+        await DialogService.OpenAsync<GameHub.Components.Pages.AppSettingsDialog>(
+            L.AppSettingsTitle,
+            options: ImposterGame.Pages.AppSettingsDialog.CreateDialogOptions());
     }
 
     public void Dispose()

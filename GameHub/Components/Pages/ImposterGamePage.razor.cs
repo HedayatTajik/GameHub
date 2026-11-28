@@ -71,7 +71,7 @@ namespace ImposterGame.Pages
         public async Task OpenSettingsDialog()
         {
             await DialogService.OpenAsync<GameHub.Components.Pages.GameSettingsDialog>(
-                L.NavSettingsTitle,
+                L.ImposterSettingsTitle,
                 options: GameSettingsDialog.CreateDialogOptions());
         }
 
